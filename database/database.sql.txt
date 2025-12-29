@@ -1,0 +1,53 @@
+CREATE DATABASE IF NOT EXISTS donation_platform;
+USE donation_platform;
+
+CREATE TABLE IF NOT EXISTS users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    full_name VARCHAR(100) NOT NULL,
+    role ENUM('DONOR', 'ADMIN') DEFAULT 'DONOR',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS causes (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(200) NOT NULL,
+    description TEXT,
+    target_amount DECIMAL(15,2) NOT NULL,
+    current_amount DECIMAL(15,2) DEFAULT 0.00,
+    created_by INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN DEFAULT TRUE,
+    FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS donations (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    donor_id INT NOT NULL,
+    cause_id INT NOT NULL,
+    amount DECIMAL(15,2) NOT NULL,
+    donation_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    payment_status ENUM('PENDING', 'COMPLETED', 'FAILED') DEFAULT 'COMPLETED',
+    FOREIGN KEY (donor_id) REFERENCES users(id),
+    FOREIGN KEY (cause_id) REFERENCES causes(id)
+);
+
+INSERT INTO users (username, email, password, full_name, role) VALUES 
+('admin', 'admin@donation.org', 'admin123', 'System Administrator', 'ADMIN'),
+('john_doe', 'john@email.com', 'password123', 'John Doe', 'DONOR');
+
+INSERT INTO causes (title, description, target_amount, created_by) VALUES 
+('Education for Children', 'Provide school supplies for children', 10000.00, 1),
+('Disaster Relief', 'Help families in disaster areas', 50000.00, 1);
+
+CREATE TABLE causes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(100) NOT NULL,
+    description TEXT NOT NULL,
+    target_amount DOUBLE NOT NULL,
+    created_by INT,
+    FOREIGN KEY (created_by) REFERENCES users(id)
+);
